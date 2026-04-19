@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Restaurant Recommender</title>
+    <style>
+        body { font-family: Arial; text-align: center; background: #f4f4f4; }
+        .container { margin-top: 50px; }
+        select, button { padding: 10px; font-size: 16px; border-radius: 5px; }
+        button { background: #ff6b35; color: white; border: none; cursor: pointer; }
+        .results { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+        .card { background: white; padding: 15px; margin: 10px; border-radius: 10px; width: 200px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Restaurant Recommender</h1>
+        <select id="restSelect"><option>Loading...</option></select>
+        <button onclick="getRecommendations()">RECOMMEND</button>
+        <div id="resultsList" class="results"></div>
+    </div>
+
+    <script>
+        fetch('/get_restaurants')
+            .then(res => res.json())
+            .then(data => {
+                const select = document.getElementById('restSelect');
+                select.innerHTML = data.map(name => `<option value="${name}">${name}</option>`).join('');
+            });
+
+        function getRecommendations() {
+            const name = document.getElementById('restSelect').value;
+            fetch('/recommend', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name})
+            })
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('resultsList');
+                list.innerHTML = data.map(r =>
+                    `<div class="card">
+                        <h3>${r.Restaurant}</h3>
+                        <p>${r.Area}</p>
+                        <p>${r['Avg ratings']}</p>
+                        <small>${r['Food type']}</small>
+                    </div>`
+                ).join('');
+            });
+        }
+    </script>
+</body>
+</html>
